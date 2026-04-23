@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Выкройки сумок</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f5f0e8;color:#1a1a1a;min-height:100vh;}
+.header{background:#1a1a1a;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.header-title{font-size:16px;font-weight:700;}
+.header-sub{font-size:11px;opacity:.4;margin-top:2px;}
+.api-row{display:flex;gap:8px;align-items:center;}
+.api-input{padding:7px 12px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.07);color:#fff;font-size:12px;width:260px;outline:none;}
+.api-input::placeholder{color:rgba(255,255,255,.3);}
+.api-saved{font-size:11px;color:#4caf50;}
+.main{max-width:1200px;margin:0 auto;padding:24px 20px 60px;}
+.upload-area{border:2px dashed #c8c0b0;border-radius:14px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;margin-bottom:20px;position:relative;}
+.upload-area:hover,.upload-area.drag{border-color:#a84332;background:#fdf5f2;}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.upload-icon{font-size:40px;margin-bottom:12px;opacity:.4;}
+.upload-title{font-size:16px;font-weight:600;margin-bottom:6px;}
+.upload-sub{font-size:13px;color:#888;}
+.size-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.size-card{background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:14px;}
+.size-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:6px;font-weight:600;}
+.size-input{width:100%;border:none;border-bottom:1px solid #ddd;padding:4px 0;font-size:18px;font-weight:700;outline:none;background:none;color:#1a1a1a;}
+.size-unit{font-size:12px;color:#aaa;margin-top:3px;}
+.preview-wrap{position:relative;margin-bottom:16px;}
+.preview-img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;border:1px solid #e5e0d8;background:#fff;}
+.preview-clear{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;font-size:16px;cursor:pointer;}
+.analyze-btn{width:100%;padding:15px;background:#a84332;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:24px;}
+.analyze-btn:hover{background:#8a3327;}
+.loading{text-align:center;padding:48px;}
+.spinner{width:36px;height:36px;border:3px solid #e5e0d8;border-top-color:#a84332;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-steps{display:flex;flex-direction:column;gap:6px;margin-top:16px;max-width:260px;margin-left:auto;margin-right:auto;}
+.loading-step{font-size:12px;color:#aaa;display:flex;align-items:center;gap:8px;}
+.loading-step.active{color:#a84332;font-weight:600;}
+.loading-step.done{color:#4caf50;}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.result-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.card{background:#fff;border:1px solid #e5e0d8;border-radius:12px;overflow:hidden;}
+.card-head{background:#1a1a1a;color:#fff;padding:11px 16px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.card-body{padding:16px;}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a84332;margin-bottom:5px;}
+.section-text{font-size:13px;line-height:1.6;color:#333;margin-bottom:12px;}
+.parts-list{display:flex;flex-direction:column;gap:5px;}
+.part-item{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px;border-radius:7px;background:#f5f0e8;font-size:13px;}
+.part-name{font-weight:600;}
+.part-qty{font-size:11px;color:#888;white-space:nowrap;margin-left:8px;}
+.part-dim{font-size:11px;color:#666;margin-top:1px;}
+.hw-list{display:flex;flex-direction:column;gap:6px;}
+.hw-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:8px;border:1px solid #e5e0d8;}
+.hw-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.hw-name{font-size:13px;font-weight:600;color:#1a1a1a;}
+.hw-detail{font-size:11px;color:#666;margin-top:2px;line-height:1.4;}
+.hw-qty{font-size:12px;font-weight:700;color:#a84332;margin-left:auto;white-space:nowrap;padding-left:8px;}
+.tips-list{display:flex;flex-direction:column;gap:8px;}
+.tip-item{display:flex;gap:10px;font-size:13px;color:#444;line-height:1.5;}
+.tip-num{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:#a84332;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.patterns-grid{display:flex;flex-direction:column;gap:14px;}
+.pattern-piece{border:1px solid #e5e0d8;border-radius:8px;overflow:hidden;}
+.pattern-piece-head{background:#f5f0e8;padding:8px 12px;font-size:12px;font-weight:700;color:#555;display:flex;justify-content:space-between;}
+.pattern-piece svg{display:block;width:100%;background:#fff;}
+.nodes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.node-card{border:1px solid #e5e0d8;border-radius:8px;overflow:hidden;}
+.node-head{background:#f5f0e8;padding:7px 12px;font-size:12px;font-weight:700;color:#333;}
+.node-svg{display:block;width:100%;background:#fff;}
+.node-desc{font-size:11px;color:#666;padding:7px 12px;line-height:1.4;border-top:1px solid #f0ede8;}
+.video-list{display:flex;flex-direction:column;gap:8px;}
+.video-item{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid #e5e0d8;text-decoration:none;color:inherit;transition:background .15s;}
+.video-item:hover{background:#f5f0e8;}
+.video-thumb{width:48px;height:36px;background:#1a1a1a;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;}
+.video-title{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:3px;}
+.video-note{font-size:11px;color:#888;}
+.video-link{font-size:11px;color:#a84332;margin-top:3px;}
+.error{background:#fdf1ec;border:1px solid #f0b8a8;border-radius:10px;padding:16px;color:#a84332;font-size:13px;margin-bottom:20px;}
+.new-btn{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;color:#555;}
+.new-btn:hover{border-color:#1a1a1a;color:#1a1a1a;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.badge-easy{background:#d1fae5;color:#065f46;}
+.badge-med{background:#fef3c7;color:#92400e;}
+.badge-hard{background:#fee2e2;color:#991b1b;}
+@media(max-width:720px){
+  .result-grid,.result-grid-3{grid-template-columns:1fr;}
+  .size-row{grid-template-columns:1fr 1fr;}
+  .nodes-grid{grid-template-columns:1fr;}
+  .api-input{width:180px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Выкройки сумок</div>
+    <div class="header-sub">Фото → выкройки + фурнитура + узлы + видео</div>
+  </div>
+  <div class="api-row">
+    <input class="api-input" type="password" id="apiKey" placeholder="sk-ant-api... (ваш ключ)" oninput="saveKey()"/>
+    <span class="api-saved" id="keySaved" style="display:none">✓ Сохранён</span>
+  </div>
+</div>
+
+<div class="main">
+  <div id="upload-section">
+    <div class="size-row">
+      <div class="size-card">
+        <div class="size-label">Ширина</div>
+        <input class="size-input" type="number" id="sizeW" placeholder="30" min="1" max="200"/>
+        <div class="size-unit">сантиметров</div>
+      </div>
+      <div class="size-card">
+        <div class="size-label">Высота</div>
+        <input class="size-input" type="number" id="sizeH" placeholder="25" min="1" max="200"/>
+        <div class="size-unit">сантиметров</div>
+      </div>
+      <div class="size-card">
+        <div class="size-label">Глубина / Бок</div>
+        <input class="size-input" type="number" id="sizeD" placeholder="10" min="0" max="100"/>
+        <div class="size-unit">сантиметров</div>
+      </div>
+    </div>
+    <div class="upload-area" id="uploadArea" ondragover="onDrag(event)" ondrop="onDrop(event)" ondragleave="offDrag()">
+      <input type="file" accept="image/*" onchange="onFile(event)"/>
+      <div class="upload-icon">📷</div>
+      <div class="upload-title">Фото или рисунок сумки</div>
+      <div class="upload-sub">Перетащите или нажмите · JPG, PNG, WEBP</div>
+    </div>
+    <div id="preview-section" style="display:none">
+      <div class="preview-wrap">
+        <img class="preview-img" id="previewImg" src="" alt="preview"/>
+        <button class="preview-clear" onclick="clearImage()">×</button>
+      </div>
+      <button class="analyze-btn" onclick="analyze()">Анализировать → выкройки + фурнитура + узлы</button>
+    </div>
+  </div>
+
+  <div id="loading" style="display:none" class="loading">
+    <div class="spinner"></div>
+    <div style="font-size:15px;font-weight:600;color:#333">Анализирую сумку...</div>
+    <div class="loading-steps">
+      <div class="loading-step active" id="ls1"><div class="dot"></div>Распознаю конструкцию</div>
+      <div class="loading-step" id="ls2"><div class="dot"></div>Рассчитываю детали выкройки</div>
+      <div class="loading-step" id="ls3"><div class="dot"></div>Подбираю фурнитуру</div>
+      <div class="loading-step" id="ls4"><div class="dot"></div>Определяю узлы сборки</div>
+    </div>
+  </div>
+
+  <div id="error" style="display:none" class="error"></div>
+
+  <div id="results" style="display:none">
+    <div class="result-grid-3">
+      <div class="card">
+        <div class="card-head">🔍 Анализ</div>
+        <div class="card-body" id="analysisContent"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">✂️ Детали выкройки</div>
+        <div class="card-body" id="partsContent"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">🔩 Фурнитура</div>
+        <div class="card-body" id="hardwareContent"></div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="card">
+        <div class="card-head">📐 Схемы деталей (с припуском 1 см)</div>
+        <div class="card-body">
+          <div class="patterns-grid" id="patternsContent"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">🔧 Узлы сборки</div>
+          <div class="card-body">
+            <div class="nodes-grid" id="nodesContent"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">▶ Видео по технике пошива</div>
+          <div class="card-body">
+            <div class="video-list" id="videosContent"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">💡 Советы по пошиву</div>
+          <div class="card-body" id="tipsContent"></div>
+        </div>
+      </div>
+    </div>
+    <button class="new-btn" onclick="reset()">Загрузить другую сумку</button>
+  </div>
+</div>
+
+<script>
+let imageBase64=null, imageMime='image/jpeg', stepTimer=null;
+
+function saveKey(){
+  const v=document.getElementById('apiKey').value.trim();
+  if(v){localStorage.setItem('bag_api_key',v);document.getElementById('keySaved').style.display='inline';setTimeout(()=>document.getElementById('keySaved').style.display='none',1500);}
+}
+(function(){const k=localStorage.getItem('bag_api_key');if(k)document.getElementById('apiKey').value=k;})();
+
+function onFile(e){if(e.target.files[0])loadFile(e.target.files[0]);}
+function onDrag(e){e.preventDefault();document.getElementById('uploadArea').classList.add('drag');}
+function offDrag(){document.getElementById('uploadArea').classList.remove('drag');}
+function onDrop(e){e.preventDefault();offDrag();if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);}
+function loadFile(file){
+  imageMime=file.type||'image/jpeg';
+  const r=new FileReader();
+  r.onload=ev=>{
+    imageBase64=ev.target.result.split(',')[1];
+    document.getElementById('previewImg').src=ev.target.result;
+    document.getElementById('preview-section').style.display='block';
+    document.getElementById('uploadArea').style.display='none';
+  };
+  r.readAsDataURL(file);
+}
+function clearImage(){
+  imageBase64=null;
+  document.getElementById('preview-section').style.display='none';
+  document.getElementById('uploadArea').style.display='block';
+  document.getElementById('uploadArea').querySelector('input').value='';
+}
+
+function startSteps(){
+  const ids=['ls1','ls2','ls3','ls4'];
+  let i=0;
+  ids.forEach(id=>document.getElementById(id).className='loading-step');
+  document.getElementById('ls1').className='loading-step active';
+  stepTimer=setInterval(()=>{
+    if(i<ids.length-1){
+      document.getElementById(ids[i]).className='loading-step done';
+      i++;
+      document.getElementById(ids[i]).className='loading-step active';
+    }
+  },5000);
+}
+function stopSteps(){if(stepTimer)clearInterval(stepTimer);}
+
+async function analyze(){
+  const apiKey=document.getElementById('apiKey').value.trim();
+  if(!apiKey){alert('Введите API-ключ Anthropic');return;}
+  if(!imageBase64){alert('Загрузите фото сумки');return;}
+  const W=+document.getElementById('sizeW').value||30;
+  const H=+document.getElementById('sizeH').value||25;
+  const D=+document.getElementById('sizeD').value||10;
+
+  document.getElementById('upload-section').style.display='none';
+  document.getElementById('loading').style.display='block';
+  document.getElementById('error').style.display='none';
+  document.getElementById('results').style.display='none';
+  startSteps();
+
+  const prompt=`Ты эксперт-конструктор сумок. Изучи сумку на фото и создай полный технический пакет для пошива.
+
+Желаемые размеры готовой сумки: ширина ${W} см, высота ${H} см, глубина/бок ${D} см.
+
+Ответь ТОЛЬКО в формате JSON (без markdown):
+{
+  "bag_type": "точное название типа",
+  "construction": "описание конструкции 2-3 предложения",
+  "material": "основной материал и подклад",
+  "difficulty": "лёгкий|средний|сложный",
+  "parts": [
+    {
+      "name": "название детали",
+      "qty": 1,
+      "width_cm": 32,
+      "height_cm": 27,
+      "note": "пояснение (уже с припуском 1 см со всех сторон)",
+      "shape": "rect|trapeze|oval|strip",
+      "shape_params": {}
+    }
+  ],
+  "hardware": [
+    {
+      "name": "название фурнитуры",
+      "spec": "размер, тип, цвет металла",
+      "qty": 2,
+      "unit": "шт|пара|м|компл",
+      "icon": "эмодзи",
+      "note": "где используется"
+    }
+  ],
+  "assembly_nodes": [
+    {
+      "title": "название узла",
+      "type": "zipper|handle|gusset|pocket|strap|buckle|corner|lining|button|piping",
+      "description": "техника выполнения 1-2 предложения"
+    }
+  ],
+  "video_searches": [
+    {
+      "title": "название видео",
+      "query": "запрос для YouTube на русском",
+      "note": "что показывает"
+    }
+  ],
+  "assembly_tips": ["совет 1","совет 2","совет 3","совет 4","совет 5"]
+}
+
+Требования:
+- parts: все детали включая подклад, усилители, дно, ручки, лямки, карманы
+- hardware: каждый вид отдельно — молнии (с длиной!), кольца, карабины, кнопки, заклёпки, люверсы, бегунки, регуляторы, замки
+- assembly_nodes: 4-6 ключевых узлов именно для этой сумки
+- video_searches: 4-5 запросов для YouTube по конкретным узлам
+- Все размеры деталей с припуском 1 см с каждой стороны`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:5000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:imageMime,data:imageBase64}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||'Ошибка API '+resp.status);}
+    const data=await resp.json();
+    const text=data.content[0].text.trim();
+    const jsonStr=text.replace(/^```json\n?/,'').replace(/\n?```$/,'').trim();
+    const result=JSON.parse(jsonStr);
+    stopSteps();
+    renderResults(result);
+  }catch(e){
+    stopSteps();
+    document.getElementById('loading').style.display='none';
+    document.getElementById('upload-section').style.display='block';
+    document.getElementById('error').style.display='block';
+    document.getElementById('error').textContent='Ошибка: '+e.message;
+  }
+}
+
+function renderResults(r){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('results').style.display='block';
+  const dc={лёгкий:'easy',средний:'med',сложный:'hard'}[r.difficulty]||'med';
+  const dl={лёгкий:'Лёгкий',средний:'Средний',сложный:'Сложный'}[r.difficulty]||r.difficulty;
+
+  document.getElementById('analysisContent').innerHTML=`
+    <div class="section-label">Тип</div>
+    <div class="section-text" style="font-weight:700;font-size:15px;margin-bottom:10px">${r.bag_type}</div>
+    <div class="section-label">Конструкция</div>
+    <div class="section-text">${r.construction}</div>
+    <div class="section-label">Материал</div>
+    <div class="section-text">${r.material}</div>
+    <div class="section-label">Сложность</div>
+    <div><span class="badge badge-${dc}">${dl}</span></div>`;
+
+  document.getElementById('partsContent').innerHTML='<div class="parts-list">'+
+    r.parts.map(p=>`<div class="part-item">
+      <div><div class="part-name">${p.name}</div>
+      <div class="part-dim">${p.width_cm}x${p.height_cm} см · ${p.note||''}</div></div>
+      <div class="part-qty">${p.qty} ${p.unit||'шт'}</div>
+    </div>`).join('')+'</div>';
+
+  document.getElementById('hardwareContent').innerHTML='<div class="hw-list">'+
+    (r.hardware||[]).map(h=>`<div class="hw-item">
+      <div class="hw-icon">${h.icon||'🔩'}</div>
+      <div style="flex:1">
+        <div class="hw-name">${h.name}</div>
+        <div class="hw-detail">${h.spec||''}${h.note?' · '+h.note:''}</div>
+      </div>
+      <div class="hw-qty">${h.qty} ${h.unit||'шт'}</div>
+    </div>`).join('')+'</div>';
+
+  document.getElementById('patternsContent').innerHTML=r.parts.map(p=>renderPatternSVG(p)).join('');
+  document.getElementById('nodesContent').innerHTML=(r.assembly_nodes||[]).map(n=>renderNodeSVG(n)).join('');
+
+  document.getElementById('videosContent').innerHTML=(r.video_searches||[]).map(v=>`
+    <a class="video-item" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.query)}" target="_blank">
+      <div class="video-thumb">▶</div>
+      <div>
+        <div class="video-title">${v.title}</div>
+        <div class="video-note">${v.note||''}</div>
+        <div class="video-link">YouTube: «${v.query}»</div>
+      </div>
+    </a>`).join('');
+
+  document.getElementById('tipsContent').innerHTML='<div class="tips-list">'+
+    (r.assembly_tips||[]).map((t,i)=>`<div class="tip-item">
+      <div class="tip-num">${i+1}</div><div>${t}</div>
+    </div>`).join('')+'</div>';
+}
+
+function renderPatternSVG(p){
+  const PAD=28,MAX_W=320,MAX_H=200;
+  const sc=Math.min((MAX_W-PAD*2)/p.width_cm,(MAX_H-PAD*2)/p.height_cm,6);
+  const sw=Math.round(p.width_cm*sc),sh=Math.round(p.height_cm*sc);
+  const svgW=sw+PAD*2+32,svgH=sh+PAD*2+30;
+  const ox=PAD,oy=PAD;
+  const F='#fdf5f0',S='#a84332',D='#999';
+  let shape='';
+  if(p.shape==='trapeze'&&p.shape_params){
+    const tw=Math.round((p.shape_params.top_width||p.width_cm*.7)*sc);
+    const xl=ox+(sw-tw)/2,xr=xl+tw;
+    shape=`<polygon points="${ox},${oy+sh} ${ox+sw},${oy+sh} ${xr},${oy} ${xl},${oy}" fill="${F}" stroke="${S}" stroke-width="1.5"/>`;
+  }else if(p.shape==='oval'&&p.shape_params){
+    const rx=Math.round((p.shape_params.rx||p.width_cm/2)*sc);
+    const ry=Math.round((p.shape_params.ry||p.height_cm/2)*sc);
+    shape=`<ellipse cx="${ox+sw/2}" cy="${oy+sh/2}" rx="${rx}" ry="${ry}" fill="${F}" stroke="${S}" stroke-width="1.5"/>`;
+  }else{
+    shape=`<rect x="${ox}" y="${oy}" width="${sw}" height="${sh}" fill="${F}" stroke="${S}" stroke-width="1.5" rx="2"/>`;
+  }
+  const si=Math.min(Math.round(sc),8);
+  const seam=p.shape!=='oval'?`<rect x="${ox+si}" y="${oy+si}" width="${sw-si*2}" height="${sh-si*2}" fill="none" stroke="${S}" stroke-width=".5" stroke-dasharray="3 2" opacity=".5"/>`:'' ;
+  const gx=ox+sw/2,gy1=oy+sh*.25,gy2=oy+sh*.75;
+  const grain=sh>18?`<line x1="${gx}" y1="${gy1}" x2="${gx}" y2="${gy2}" stroke="#ccc" stroke-width="1" marker-end="url(#ga)"/>` :'';
+  const dy=oy+sh+14,rx2=ox+sw+14;
+  const dims=`
+    <line x1="${ox}" y1="${dy}" x2="${ox+sw}" y2="${dy}" stroke="${D}" stroke-width=".8"/>
+    <line x1="${ox}" y1="${dy-3}" x2="${ox}" y2="${dy+3}" stroke="${D}" stroke-width=".8"/>
+    <line x1="${ox+sw}" y1="${dy-3}" x2="${ox+sw}" y2="${dy+3}" stroke="${D}" stroke-width=".8"/>
+    <text x="${ox+sw/2}" y="${dy-3}" text-anchor="middle" font-size="9" fill="${D}" font-family="Arial">${p.width_cm} см</text>
+    <line x1="${rx2}" y1="${oy}" x2="${rx2}" y2="${oy+sh}" stroke="${D}" stroke-width=".8"/>
+    <line x1="${rx2-3}" y1="${oy}" x2="${rx2+3}" y2="${oy}" stroke="${D}" stroke-width=".8"/>
+    <line x1="${rx2-3}" y1="${oy+sh}" x2="${rx2+3}" y2="${oy+sh}" stroke="${D}" stroke-width=".8"/>
+    <text x="${rx2+5}" y="${oy+sh/2+4}" text-anchor="start" font-size="9" fill="${D}" font-family="Arial">${p.height_cm} см</text>`;
+  return `<div class="pattern-piece">
+    <div class="pattern-piece-head"><span>${p.name}</span><span style="font-weight:400;color:#888">${p.qty} шт · ${p.width_cm}x${p.height_cm} см</span></div>
+    <svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="max-height:220px">
+      <defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#ccc" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      ${shape}${seam}${grain}${dims}
+    </svg>
+  </div>`;
+}
+
+const C='#1a1a1a',LS='#a84332',SS='#4a7c8e',GR='#888';
+function sw(c,h){return `<svg class="node-svg" viewBox="0 0 220 ${h}" xmlns="http://www.w3.org/2000/svg">${c}</svg>`;}
+
+const nodeFns={
+  zipper:()=>sw(`
+    <rect x="20" y="32" width="180" height="16" fill="#e5e0d8" rx="2"/>
+    <rect x="20" y="72" width="180" height="16" fill="#e5e0d8" rx="2"/>
+    ${[30,50,70,90,110,130,150,170].map(x=>`<rect x="${x}" y="35" width="8" height="10" fill="${C}" rx="1"/>`).join('')}
+    ${[30,50,70,90,110,130,150,170].map(x=>`<rect x="${x}" y="75" width="8" height="10" fill="${C}" rx="1"/>`).join('')}
+    <rect x="100" y="27" width="18" height="25" fill="${LS}" rx="3"/>
+    <text x="109" y="44" text-anchor="middle" font-size="8" fill="#fff" font-family="Arial">▼</text>
+    <text x="28" y="22" font-size="9" fill="${GR}" font-family="Arial">лицо ткани</text>
+    <text x="28" y="108" font-size="9" fill="${GR}" font-family="Arial">тесьма молнии</text>`,115),
+
+  handle:()=>sw(`
+    <rect x="30" y="48" width="160" height="18" fill="#c8b89a" rx="9"/>
+    <rect x="38" y="54" width="144" height="6" fill="#b0a080" rx="3"/>
+    <rect x="30" y="62" width="18" height="32" fill="#c8b89a" rx="3"/>
+    <rect x="172" y="62" width="18" height="32" fill="#c8b89a" rx="3"/>
+    <rect x="27" y="91" width="24" height="7" fill="${C}" rx="2"/>
+    <rect x="169" y="91" width="24" height="7" fill="${C}" rx="2"/>
+    <text x="110" y="18" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">сложить вдвое, прострочить</text>
+    <text x="110" y="115" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">закрепить заклёпками</text>`,120),
+
+  gusset:()=>sw(`
+    <rect x="60" y="22" width="100" height="66" fill="#f5f0e8" stroke="${C}" stroke-width="1.5" rx="2"/>
+    <rect x="18" y="22" width="42" height="66" fill="#e5ddd0" stroke="${C}" stroke-width="1.5" rx="2"/>
+    <rect x="160" y="22" width="42" height="66" fill="#e5ddd0" stroke="${C}" stroke-width="1.5" rx="2"/>
+    <text x="110" y="58" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">основа</text>
+    <text x="39" y="58" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">бок</text>
+    <text x="181" y="58" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">бок</text>
+    <line x1="60" y1="22" x2="60" y2="88" stroke="${LS}" stroke-width="2"/>
+    <line x1="160" y1="22" x2="160" y2="88" stroke="${LS}" stroke-width="2"/>
+    <text x="110" y="108" text-anchor="middle" font-size="9" fill="${LS}" font-family="Arial">линии притачивания</text>`,115),
+
+  pocket:()=>sw(`
+    <rect x="28" y="20" width="164" height="88" fill="#f5f0e8" stroke="${C}" stroke-width="1.5" rx="2"/>
+    <rect x="52" y="44" width="116" height="54" fill="#fff" stroke="${SS}" stroke-width="1.5" rx="2"/>
+    <line x1="52" y1="44" x2="168" y2="44" stroke="${SS}" stroke-width="2"/>
+    <text x="110" y="74" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">накладной карман</text>
+    <text x="110" y="32" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">основная деталь</text>
+    <text x="110" y="118" text-anchor="middle" font-size="9" fill="${SS}" font-family="Arial">прострочить по трём сторонам</text>`,122),
+
+  strap:()=>sw(`
+    <rect x="18" y="54" width="184" height="13" fill="#c8b89a" rx="3"/>
+    <rect x="18" y="60" width="184" height="4" fill="#b0a080" rx="1"/>
+    <rect x="82" y="40" width="28" height="30" fill="none" stroke="${C}" stroke-width="2" rx="2"/>
+    <rect x="95" y="33" width="4" height="44" fill="${C}" rx="1"/>
+    <circle cx="148" cy="60" r="9" fill="none" stroke="${C}" stroke-width="2"/>
+    <circle cx="148" cy="60" r="3" fill="${C}"/>
+    <text x="96" y="100" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">регулятор</text>
+    <text x="148" y="100" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">карабин</text>`,110),
+
+  buckle:()=>sw(`
+    <rect x="28" y="68" width="72" height="13" fill="#c8b89a" rx="3"/>
+    <rect x="122" y="68" width="72" height="13" fill="#c8b89a" rx="3"/>
+    <rect x="93" y="53" width="32" height="44" fill="none" stroke="${C}" stroke-width="2.5" rx="3"/>
+    <line x1="109" y1="53" x2="109" y2="97" stroke="${C}" stroke-width="2"/>
+    <text x="109" y="115" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">рамочная пряжка</text>`,120),
+
+  corner:()=>sw(`
+    <path d="M38 88 L38 28 Q38 18 48 18 L112 18" fill="none" stroke="${C}" stroke-width="2"/>
+    <path d="M42 88 L42 32 Q42 22 52 22 L112 22" fill="none" stroke="${LS}" stroke-width="1" stroke-dasharray="3 2"/>
+    <path d="M112 18 Q122 18 130 28 L168 66 Q178 76 168 88 L38 88" fill="#f5f0e8" stroke="${C}" stroke-width="1.5"/>
+    <text x="130" y="54" font-size="9" fill="${GR}" font-family="Arial">дно</text>
+    <text x="48" y="54" font-size="9" fill="${GR}" font-family="Arial">стенка</text>
+    <text x="84" y="110" text-anchor="middle" font-size="9" fill="${LS}" font-family="Arial">припуск — на изнанку</text>`,115),
+
+  lining:()=>sw(`
+    <rect x="28" y="12" width="164" height="60" fill="#e8e0f0" stroke="${SS}" stroke-width="1.5" rx="2"/>
+    <rect x="36" y="20" width="148" height="44" fill="#d8d0e8" stroke="${SS}" stroke-width=".8" stroke-dasharray="4 2" rx="1"/>
+    <text x="110" y="46" text-anchor="middle" font-size="9" fill="${SS}" font-family="Arial">подклад (лицом вниз)</text>
+    <line x1="28" y1="72" x2="192" y2="72" stroke="${LS}" stroke-width="2"/>
+    <rect x="28" y="75" width="164" height="60" fill="#f5f0e8" stroke="${C}" stroke-width="1.5" rx="2"/>
+    <text x="110" y="108" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">основная деталь (лицом вверх)</text>`,148),
+
+  button:()=>sw(`
+    <circle cx="88" cy="58" r="20" fill="#e5ddd0" stroke="${C}" stroke-width="2"/>
+    <circle cx="88" cy="58" r="14" fill="#d5cdc0" stroke="${C}" stroke-width="1"/>
+    <circle cx="82" cy="53" r="3" fill="${C}"/>
+    <circle cx="94" cy="53" r="3" fill="${C}"/>
+    <circle cx="82" cy="65" r="3" fill="${C}"/>
+    <circle cx="94" cy="65" r="3" fill="${C}"/>
+    <rect x="132" y="48" width="40" height="20" fill="none" stroke="${LS}" stroke-width="1.5" rx="3"/>
+    <line x1="152" y1="48" x2="152" y2="68" stroke="${LS}" stroke-width="2"/>
+    <text x="88" y="95" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">магнитная кнопка</text>
+    <text x="152" y="95" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">пробой</text>`,105),
+
+  piping:()=>sw(`
+    <rect x="18" y="58" width="184" height="18" fill="#f5f0e8" stroke="${C}" stroke-width="1.5" rx="2"/>
+    <path d="M18 58 Q18 38 38 38 L182 38 Q202 38 202 58" fill="none" stroke="${C}" stroke-width="1.5"/>
+    <ellipse cx="38" cy="58" rx="11" ry="7" fill="#c8b89a" stroke="${C}" stroke-width="1.5"/>
+    <ellipse cx="182" cy="58" rx="11" ry="7" fill="#c8b89a" stroke="${C}" stroke-width="1.5"/>
+    <text x="110" y="92" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">кант / окантовка края</text>`,100),
+};
+
+function renderNodeSVG(n){
+  const fn=nodeFns[n.type]||(() => sw(`<rect x="40" y="28" width="140" height="68" fill="#f5f0e8" stroke="${C}" stroke-width="1.5" rx="4"/>
+    <text x="110" y="66" text-anchor="middle" font-size="9" fill="${GR}" font-family="Arial">узел сборки</text>`,105));
+  return `<div class="node-card">
+    <div class="node-head">${n.title}</div>
+    ${fn()}
+    <div class="node-desc">${n.description}</div>
+  </div>`;
+}
+
+function reset(){
+  imageBase64=null;
+  document.getElementById('results').style.display='none';
+  document.getElementById('upload-section').style.display='block';
+  document.getElementById('preview-section').style.display='none';
+  document.getElementById('uploadArea').style.display='block';
+  document.getElementById('uploadArea').querySelector('input').value='';
+  document.getElementById('error').style.display='none';
+}
+</script>
+</body>
+</html>
